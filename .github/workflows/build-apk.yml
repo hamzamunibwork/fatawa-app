@@ -55,3 +55,13 @@ jobs:
           name: "آخر إصدار من التطبيق (روابط ثابتة)"
           files: fatawa-muyassara.apk
           make_latest: false
+
+      - name: ملف التثبيت العام لمتجر منيب — الرفع إلى munib-content
+        env:
+          GH_TOKEN: ${{ secrets.MUNIB_CONTENT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::سرّ MUNIB_CONTENT_TOKEN غير موجود في هذا المستودع، فلم يُنشر ملف التثبيت العام لمتجر منيب"; exit 0; fi
+          R=hamzamunibwork/munib-content; T=fatawa; F=fatawa-muyassara.apk
+          gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" --title "الفتاوى الميسّرة — ملف التثبيت" --notes "تطبيق «الفتاوى الميسّرة» لأندرويد — تصميم: عبد الحسيب منيب الأفغاني. الملف: fatawa-muyassara.apk" --latest=false || true
+          for i in 1 2 3 4 5; do gh release upload "$T" "$F" -R "$R" --clobber && exit 0; sleep 20; done
+          echo "::warning::تعذّر نشر ملف التثبيت العام"
